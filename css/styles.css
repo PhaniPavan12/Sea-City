@@ -1,0 +1,16 @@
+body {
+  background-color: #FAF6F0;
+  color: #1E293B;
+  font-family: 'Inter', system-ui, sans-serif;
+}
+.font-serif {
+  font-family: '"Playfair Display"', Georgia, serif;
+}
+.card-shadow {
+  box-shadow: 0 8px 30px rgba(15, 39, 68, 0.06);
+}
+.nav-link-active {
+  color: #FFFFFF;
+  border-bottom: 2px solid #D9822B;
+  padding-bottom: 4px;
+}
