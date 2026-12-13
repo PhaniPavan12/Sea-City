@@ -21,7 +21,7 @@ hotel-sea-and-city-website/
   - **Premium Sea View Room** — ₹3,499 / night (panoramic ocean view & private balcony)
   - **Deluxe City Room** — ₹2,999 / night (central Aberdeen Bazar & city view)
 - **Optional Add-Ons:** Breakfast (₹199/pp), Food Add-On (₹400/pp), and Extra Mattress (₹699/pp) with live stay total calculation.
-- **Interactive Views:** Home landing page, filterable Rooms & Suites collection, Room Detail page with a 4-photo gallery, and a WhatsApp booking request form pre-filled for `+91 99332 22877`.
+- **Interactive Views:** Home landing page, filterable Rooms & Suites collection, Room Detail page with a 4-photo gallery, and a WhatsApp booking request form pre-filled for `+91 99335 94050`.
 
 ## Running Locally
 

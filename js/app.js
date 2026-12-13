@@ -4,8 +4,8 @@ const HOTEL_INFO = {
   tagline: 'The Energy of the City & Calm of the Coast',
   address: 'Teja Tower, Opposite Candy Crush Cafe, Near Aberdeen Bazar Clock Tower, Port Blair 744101',
   mapsUrl: 'https://maps.app.goo.gl/TB4ZGEDztTtYdDHB8?g_st=iw',
-  whatsappNumber: '919933222877',
-  phones: ['9933222877', '9933594050'],
+  whatsappNumber: '919933594050',
+  phones: ['9933594050', '9933222877'],
   email: 'hotelseaandcity@gmail.com',
   website: 'www.hotelseaandcity.com'
 };
@@ -762,7 +762,7 @@ function renderBookingView() {
       <div class="mb-8">
         <h1 class="font-serif text-3xl sm:text-4xl font-semibold text-navy mb-2">Request Your Stay via WhatsApp</h1>
         <p class="text-sm text-muted">
-          Share your guest details below—no online payment required. Our reservation desk (+91 99332 22877) will confirm availability and finalize your stay on WhatsApp.
+          Share your guest details below—no online payment required. Our reservation desk (+91 99335 94050) will confirm availability and finalize your stay on WhatsApp.
         </p>
       </div>
 
