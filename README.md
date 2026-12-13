@@ -8,7 +8,7 @@ I've put together the first draft of the website for **Hotel Sea & City** (Aberd
 hotel-sea-and-city-website/
 ├── index.html          # Main markup, layout, and Tailwind config
 ├── css/
-│   └── styles.css      # Custom typography, card shadows, and active nav styles
+│   └── styles.css      # Custom typography, card shadows, mobile form fixes & active nav styles
 ├── js/
 │   └── app.js          # Room inventory, rack rates, photo gallery, calculator & WhatsApp flow
 ├── images/             # Hotel logo and room/property photos

@@ -14,3 +14,18 @@ body {
   border-bottom: 2px solid #D9822B;
   padding-bottom: 4px;
 }
+input[type="date"] {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  -webkit-appearance: none;
+  appearance: none;
+  background-color: #FFFFFF;
+  text-align: left;
+}
+select {
+  max-width: 100%;
+  min-width: 0;
+  background-color: #FFFFFF;
+}

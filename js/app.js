@@ -155,10 +155,11 @@ const REVIEWS = [
 
 const LANDMARKS = [
   { name: 'Aberdeen Clock Tower', dist: 'Steps away', note: 'Right in the heart of Aberdeen Bazar' },
-  { name: 'Anthropological Museum', dist: '~800 m', note: 'Short walk or 3-min auto ride' },
-  { name: 'Cellular Jail National Memorial', dist: '~1.5 km', note: '5–10 min ride · Evening Light & Sound Show' },
-  { name: 'Marina Park & Jetty', dist: '~1–3 km', note: 'Seafront promenade & Ross Island boats' },
-  { name: 'Veer Savarkar Int’l Airport (IXZ)', dist: '~4 km', note: '10–15 min drive from the hotel' }
+  { name: 'Cellular Jail National Memorial', dist: '700 m · 3 min', note: 'Drive via Rina Rd · Evening Light & Sound Show' },
+  { name: 'Anthropological Museum', dist: '750 m · 2 min', note: 'Drive via Rina Rd · Tribal & island heritage' },
+  { name: 'Marina Park & Jetty', dist: '900 m · 2 min', note: 'Seafront promenade & Ross Island boats' },
+  { name: 'Phoenix Bay Jetty', dist: '1.8 km · 5 min', note: 'Drive via Foreshore Rd · Havelock & Neil ferries' },
+  { name: 'Veer Savarkar Int’l Airport (IXZ)', dist: '2.4 km · 5 min', note: 'Drive via VIP Rd' }
 ];
 
 // Application State
@@ -443,22 +444,24 @@ function renderRoomsView() {
         </div>
 
         <!-- Interactive Dates & Stay Bar -->
-        <div class="bg-white border border-borderwarm rounded-xl p-3.5 shadow-sm flex flex-wrap items-center gap-4">
-          <div class="flex items-center gap-2.5 pr-3 border-r border-borderwarm">
-            <i data-lucide="calendar" class="w-4 h-4 text-amber"></i>
-            <div>
-              <div class="text-[11px] uppercase tracking-wider text-muted font-semibold">Dates</div>
-              <div class="text-xs font-semibold text-navy">${formatDateShort(state.checkIn)} – ${formatDateShort(state.checkOut)}</div>
+        <div class="bg-white border border-borderwarm rounded-xl p-4 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3.5 sm:gap-5">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-5 flex-1">
+            <div class="flex items-center gap-2.5 sm:pr-4 sm:border-r sm:border-borderwarm">
+              <i data-lucide="calendar" class="w-4 h-4 text-amber shrink-0"></i>
+              <div>
+                <div class="text-[11px] uppercase tracking-wider text-muted font-semibold">Dates</div>
+                <div class="text-xs font-semibold text-navy">${formatDateShort(state.checkIn)} – ${formatDateShort(state.checkOut)}</div>
+              </div>
+            </div>
+            <div class="flex items-center gap-2.5">
+              <i data-lucide="users" class="w-4 h-4 text-amber shrink-0"></i>
+              <div>
+                <div class="text-[11px] uppercase tracking-wider text-muted font-semibold">Stay</div>
+                <div class="text-xs font-semibold text-navy">${state.guests} Guest${state.guests > 1 ? 's' : ''} &middot; ${nights} Night${nights > 1 ? 's' : ''}</div>
+              </div>
             </div>
           </div>
-          <div class="flex items-center gap-2.5 pr-2">
-            <i data-lucide="users" class="w-4 h-4 text-amber"></i>
-            <div>
-              <div class="text-[11px] uppercase tracking-wider text-muted font-semibold">Stay</div>
-              <div class="text-xs font-semibold text-navy">${state.guests} Guest${state.guests > 1 ? 's' : ''} &middot; ${nights} Night${nights > 1 ? 's' : ''}</div>
-            </div>
-          </div>
-          <button type="button" id="toggleEditDatesBtn" class="bg-sand hover:bg-sand-dark text-navy text-xs font-semibold px-3 py-2 rounded-lg border border-borderwarm transition-colors inline-flex items-center gap-1.5">
+          <button type="button" id="toggleEditDatesBtn" class="w-full sm:w-auto justify-center bg-sand hover:bg-sand-dark text-navy text-xs font-semibold px-4 py-2.5 rounded-lg border border-borderwarm transition-colors inline-flex items-center gap-1.5 shrink-0">
             <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i>
             ${state.editingDates ? 'Done' : 'Edit Dates'}
           </button>
@@ -657,20 +660,20 @@ function renderDetailView() {
             <span class="text-xs font-medium text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full">Direct Desk</span>
           </div>
 
-          <div class="grid grid-cols-2 gap-3 mb-4">
-            <div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
+            <div class="min-w-0">
               <label class="block text-xs font-semibold text-muted mb-1">Check-in</label>
-              <input type="date" id="detCheckIn" value="${state.checkIn}" class="w-full rounded-lg border border-borderwarm px-2.5 py-2 text-xs font-medium text-navy focus:outline-none focus:ring-2 focus:ring-amber" />
+              <input type="date" id="detCheckIn" value="${state.checkIn}" class="w-full min-w-0 bg-white rounded-lg border border-borderwarm px-3 py-2.5 text-sm sm:text-xs font-medium text-navy focus:outline-none focus:ring-2 focus:ring-amber" />
             </div>
-            <div>
+            <div class="min-w-0">
               <label class="block text-xs font-semibold text-muted mb-1">Check-out</label>
-              <input type="date" id="detCheckOut" value="${state.checkOut}" class="w-full rounded-lg border border-borderwarm px-2.5 py-2 text-xs font-medium text-navy focus:outline-none focus:ring-2 focus:ring-amber" />
+              <input type="date" id="detCheckOut" value="${state.checkOut}" class="w-full min-w-0 bg-white rounded-lg border border-borderwarm px-3 py-2.5 text-sm sm:text-xs font-medium text-navy focus:outline-none focus:ring-2 focus:ring-amber" />
             </div>
           </div>
 
           <div class="mb-4">
             <label class="block text-xs font-semibold text-muted mb-1">Guests</label>
-            <select id="detGuests" class="w-full rounded-lg border border-borderwarm px-3 py-2 text-sm text-navy focus:outline-none focus:ring-2 focus:ring-amber">
+            <select id="detGuests" class="w-full min-w-0 bg-white rounded-lg border border-borderwarm px-3 py-2.5 text-sm text-navy focus:outline-none focus:ring-2 focus:ring-amber">
               <option value="1" ${state.guests === 1 ? 'selected' : ''}>1 Guest · 1 Room</option>
               <option value="2" ${state.guests === 2 ? 'selected' : ''}>2 Guests · 1 Room</option>
               <option value="3" ${state.guests === 3 ? 'selected' : ''}>3 Guests · 1 Room (+ Extra Mattress)</option>
