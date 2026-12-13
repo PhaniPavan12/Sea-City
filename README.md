@@ -6,11 +6,11 @@ I've put together the first draft of the website for **Hotel Sea & City** (Aberd
 
 ```text
 hotel-sea-and-city-website/
-├── index.html          # Main markup, layout, and Tailwind config
+├── index.html          # Main markup, layout, favicon, and Tailwind config
 ├── css/
 │   └── styles.css      # Custom typography, card shadows, mobile form fixes & active nav styles
 ├── js/
-│   └── app.js          # Room inventory, rack rates, photo gallery, calculator & WhatsApp flow
+│   └── app.js          # Room inventory, rack rates, photo gallery, date validation & WhatsApp flow
 ├── images/             # Hotel logo and room/property photos
 └── README.md
 ```
@@ -21,7 +21,7 @@ hotel-sea-and-city-website/
   - **Premium Sea View Room** — ₹3,499 / night (panoramic ocean view & private balcony)
   - **Deluxe City Room** — ₹2,999 / night (central Aberdeen Bazar & city view)
 - **Optional Add-Ons:** Breakfast (₹199/pp), Food Add-On (₹400/pp), and Extra Mattress (₹699/pp) with live stay total calculation.
-- **Interactive Views:** Home landing page, filterable Rooms & Suites collection, Room Detail page with a 4-photo gallery, and a WhatsApp booking request form pre-filled for `+91 99335 94050`.
+- **Interactive Views:** Home landing page, filterable Rooms & Suites collection, Room Detail page with a 4-photo gallery, date validation (check-in >= today, check-out > check-in), and a WhatsApp booking request form pre-filled for `+91 99335 94050`.
 
 ## Running Locally
 

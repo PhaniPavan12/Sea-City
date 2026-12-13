@@ -177,6 +177,7 @@ const state = {
     mattress: false
   },
   editingDates: false,
+  dateNotice: '',
   guestForm: {
     firstName: '',
     lastName: '',
@@ -189,6 +190,55 @@ const state = {
 // Helpers
 function formatINR(num) {
   return '₹' + Number(num || 0).toLocaleString('en-IN');
+}
+
+function getTodayISO() {
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, '0');
+  const d = String(now.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
+function addDaysISO(iso, days) {
+  const d = new Date(iso + 'T00:00:00');
+  if (isNaN(d.getTime())) return getTodayISO();
+  d.setDate(d.getDate() + days);
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+
+function updateDates(newIn, newOut) {
+  const today = getTodayISO();
+  let notice = '';
+
+  if (newIn !== null) {
+    if (!newIn || newIn < today) {
+      state.checkIn = today;
+      notice = 'Check-in cannot be in the past; adjusted to today.';
+    } else {
+      state.checkIn = newIn;
+    }
+    if (!state.checkOut || state.checkOut <= state.checkIn) {
+      state.checkOut = addDaysISO(state.checkIn, 1);
+      notice = notice || 'Check-out was adjusted to at least 1 night after check-in.';
+    }
+  }
+
+  if (newOut !== null) {
+    const minOut = addDaysISO(state.checkIn, 1);
+    if (!newOut || newOut <= state.checkIn) {
+      state.checkOut = minOut;
+      notice = 'Check-out must be after check-in; adjusted to 1 night after check-in.';
+    } else {
+      state.checkOut = newOut;
+    }
+  }
+
+  state.dateNotice = notice;
+  render();
 }
 
 function getNights() {
@@ -470,23 +520,26 @@ function renderRoomsView() {
 
       <!-- Inline Date Editor Drawer -->
       ${state.editingDates ? `
-        <div class="bg-white border border-borderwarm rounded-xl p-4 mb-8 grid grid-cols-1 sm:grid-cols-3 gap-4 shadow-sm">
-          <div>
-            <label class="block text-xs font-semibold text-muted mb-1">Check-in</label>
-            <input type="date" id="colCheckIn" value="${state.checkIn}" class="w-full rounded-lg border border-borderwarm px-3 py-2 text-sm text-navy focus:outline-none focus:ring-2 focus:ring-amber" />
+        <div class="bg-white border border-borderwarm rounded-xl p-4 mb-8 shadow-sm">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div class="min-w-0">
+              <label class="block text-xs font-semibold text-muted mb-1">Check-in</label>
+              <input type="date" id="colCheckIn" min="${getTodayISO()}" value="${state.checkIn}" class="w-full min-w-0 bg-white rounded-lg border border-borderwarm px-3 py-2 text-sm text-navy focus:outline-none focus:ring-2 focus:ring-amber" />
+            </div>
+            <div class="min-w-0">
+              <label class="block text-xs font-semibold text-muted mb-1">Check-out</label>
+              <input type="date" id="colCheckOut" min="${addDaysISO(state.checkIn, 1)}" value="${state.checkOut}" class="w-full min-w-0 bg-white rounded-lg border border-borderwarm px-3 py-2 text-sm text-navy focus:outline-none focus:ring-2 focus:ring-amber" />
+            </div>
+            <div class="min-w-0">
+              <label class="block text-xs font-semibold text-muted mb-1">Guests</label>
+              <select id="colGuests" class="w-full min-w-0 bg-white rounded-lg border border-borderwarm px-3 py-2 text-sm text-navy focus:outline-none focus:ring-2 focus:ring-amber">
+                <option value="1" ${state.guests === 1 ? 'selected' : ''}>1 Guest</option>
+                <option value="2" ${state.guests === 2 ? 'selected' : ''}>2 Guests</option>
+                <option value="3" ${state.guests === 3 ? 'selected' : ''}>3 Guests (Extra Mattress Recommended)</option>
+              </select>
+            </div>
           </div>
-          <div>
-            <label class="block text-xs font-semibold text-muted mb-1">Check-out</label>
-            <input type="date" id="colCheckOut" value="${state.checkOut}" class="w-full rounded-lg border border-borderwarm px-3 py-2 text-sm text-navy focus:outline-none focus:ring-2 focus:ring-amber" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-muted mb-1">Guests</label>
-            <select id="colGuests" class="w-full rounded-lg border border-borderwarm px-3 py-2 text-sm text-navy focus:outline-none focus:ring-2 focus:ring-amber">
-              <option value="1" ${state.guests === 1 ? 'selected' : ''}>1 Guest</option>
-              <option value="2" ${state.guests === 2 ? 'selected' : ''}>2 Guests</option>
-              <option value="3" ${state.guests === 3 ? 'selected' : ''}>3 Guests (Extra Mattress Recommended)</option>
-            </select>
-          </div>
+          ${state.dateNotice ? `<p class="text-xs text-amber font-medium mt-3">${state.dateNotice}</p>` : ''}
         </div>
       ` : ''}
 
@@ -660,16 +713,17 @@ function renderDetailView() {
             <span class="text-xs font-medium text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full">Direct Desk</span>
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
             <div class="min-w-0">
               <label class="block text-xs font-semibold text-muted mb-1">Check-in</label>
-              <input type="date" id="detCheckIn" value="${state.checkIn}" class="w-full min-w-0 bg-white rounded-lg border border-borderwarm px-3 py-2.5 text-sm sm:text-xs font-medium text-navy focus:outline-none focus:ring-2 focus:ring-amber" />
+              <input type="date" id="detCheckIn" min="${getTodayISO()}" value="${state.checkIn}" class="w-full min-w-0 bg-white rounded-lg border border-borderwarm px-3 py-2.5 text-sm sm:text-xs font-medium text-navy focus:outline-none focus:ring-2 focus:ring-amber" />
             </div>
             <div class="min-w-0">
               <label class="block text-xs font-semibold text-muted mb-1">Check-out</label>
-              <input type="date" id="detCheckOut" value="${state.checkOut}" class="w-full min-w-0 bg-white rounded-lg border border-borderwarm px-3 py-2.5 text-sm sm:text-xs font-medium text-navy focus:outline-none focus:ring-2 focus:ring-amber" />
+              <input type="date" id="detCheckOut" min="${addDaysISO(state.checkIn, 1)}" value="${state.checkOut}" class="w-full min-w-0 bg-white rounded-lg border border-borderwarm px-3 py-2.5 text-sm sm:text-xs font-medium text-navy focus:outline-none focus:ring-2 focus:ring-amber" />
             </div>
           </div>
+          ${state.dateNotice ? `<p class="text-xs text-amber font-medium mb-3">${state.dateNotice}</p>` : ''}
 
           <div class="mb-4">
             <label class="block text-xs font-semibold text-muted mb-1">Guests</label>
@@ -900,15 +954,15 @@ function bindViewEvents() {
   const colCheckIn = document.getElementById('colCheckIn');
   const colCheckOut = document.getElementById('colCheckOut');
   const colGuests = document.getElementById('colGuests');
-  if (colCheckIn) colCheckIn.addEventListener('change', e => { state.checkIn = e.target.value; render(); });
-  if (colCheckOut) colCheckOut.addEventListener('change', e => { state.checkOut = e.target.value; render(); });
+  if (colCheckIn) colCheckIn.addEventListener('change', e => updateDates(e.target.value, null));
+  if (colCheckOut) colCheckOut.addEventListener('change', e => updateDates(null, e.target.value));
   if (colGuests) colGuests.addEventListener('change', e => { state.guests = Number(e.target.value); render(); });
 
   const detCheckIn = document.getElementById('detCheckIn');
   const detCheckOut = document.getElementById('detCheckOut');
   const detGuests = document.getElementById('detGuests');
-  if (detCheckIn) detCheckIn.addEventListener('change', e => { state.checkIn = e.target.value; render(); });
-  if (detCheckOut) detCheckOut.addEventListener('change', e => { state.checkOut = e.target.value; render(); });
+  if (detCheckIn) detCheckIn.addEventListener('change', e => updateDates(e.target.value, null));
+  if (detCheckOut) detCheckOut.addEventListener('change', e => updateDates(null, e.target.value));
   if (detGuests) detGuests.addEventListener('change', e => {
     state.guests = Number(e.target.value);
     if (state.guests >= 3) state.addons.mattress = true;
@@ -1086,5 +1140,12 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
+  const today = getTodayISO();
+  if (state.checkIn < today) {
+    state.checkIn = today;
+    state.checkOut = addDaysISO(today, 3);
+  } else if (state.checkOut <= state.checkIn) {
+    state.checkOut = addDaysISO(state.checkIn, 1);
+  }
   render();
 });
