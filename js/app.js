@@ -170,6 +170,7 @@ const state = {
   activePhotoIdx: 0,
   checkIn: '2026-12-18',
   checkOut: '2026-12-21',
+  rooms: 1,
   guests: 2,
   addons: {
     breakfast: false,
@@ -258,14 +259,37 @@ function getRoom(id) {
   return ROOMS.find(r => r.id === id) || ROOMS[0];
 }
 
+function getRequiredMattresses() {
+  return Math.max(0, state.guests - state.rooms * 2);
+}
+
+function updateRoomsAndGuests(newRooms, newGuests) {
+  if (newRooms !== null) {
+    state.rooms = Math.max(1, Math.min(6, Number(newRooms) || 1));
+    const maxGuests = state.rooms * 3;
+    if (state.guests > maxGuests) {
+      state.guests = maxGuests;
+    }
+  }
+  if (newGuests !== null) {
+    const maxGuests = state.rooms * 3;
+    state.guests = Math.max(1, Math.min(maxGuests, Number(newGuests) || 1));
+  }
+  const reqMattresses = getRequiredMattresses();
+  state.addons.mattress = reqMattresses > 0;
+  render();
+}
+
 function calculateEstimate(room) {
   const nights = getNights();
-  const roomSubtotal = room.rackRate * nights;
+  const roomSubtotal = room.rackRate * state.rooms * nights;
   const breakfastTotal = state.addons.breakfast ? ADDONS.breakfast.price * state.guests * nights : 0;
   const foodTotal = state.addons.food ? ADDONS.food.price * state.guests * nights : 0;
-  const mattressTotal = state.addons.mattress ? ADDONS.mattress.price * 1 * nights : 0;
+  const reqMattresses = getRequiredMattresses();
+  const mattressCount = reqMattresses > 0 ? reqMattresses : (state.addons.mattress ? 1 : 0);
+  const mattressTotal = mattressCount * ADDONS.mattress.price * nights;
   const total = roomSubtotal + breakfastTotal + foodTotal + mattressTotal;
-  return { nights, roomSubtotal, breakfastTotal, foodTotal, mattressTotal, total };
+  return { nights, roomSubtotal, breakfastTotal, foodTotal, mattressCount, reqMattresses, mattressTotal, total };
 }
 
 function navigateTo(view, roomId, scrollSectionId) {
@@ -507,7 +531,7 @@ function renderRoomsView() {
               <i data-lucide="users" class="w-4 h-4 text-amber shrink-0"></i>
               <div>
                 <div class="text-[11px] uppercase tracking-wider text-muted font-semibold">Stay</div>
-                <div class="text-xs font-semibold text-navy">${state.guests} Guest${state.guests > 1 ? 's' : ''} &middot; ${nights} Night${nights > 1 ? 's' : ''}</div>
+                <div class="text-xs font-semibold text-navy">${state.rooms} Room${state.rooms > 1 ? 's' : ''} &middot; ${state.guests} Guest${state.guests > 1 ? 's' : ''} &middot; ${nights} Night${nights > 1 ? 's' : ''}</div>
               </div>
             </div>
           </div>
@@ -521,7 +545,7 @@ function renderRoomsView() {
       <!-- Inline Date Editor Drawer -->
       ${state.editingDates ? `
         <div class="bg-white border border-borderwarm rounded-xl p-4 mb-8 shadow-sm">
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             <div class="min-w-0">
               <label class="block text-xs font-semibold text-muted mb-1">Check-in</label>
               <input type="date" id="colCheckIn" min="${getTodayISO()}" value="${state.checkIn}" class="w-full min-w-0 bg-white rounded-lg border border-borderwarm px-3 py-2 text-sm text-navy focus:outline-none focus:ring-2 focus:ring-amber" />
@@ -531,14 +555,19 @@ function renderRoomsView() {
               <input type="date" id="colCheckOut" min="${addDaysISO(state.checkIn, 1)}" value="${state.checkOut}" class="w-full min-w-0 bg-white rounded-lg border border-borderwarm px-3 py-2 text-sm text-navy focus:outline-none focus:ring-2 focus:ring-amber" />
             </div>
             <div class="min-w-0">
+              <label class="block text-xs font-semibold text-muted mb-1">Rooms</label>
+              <select id="colRooms" class="w-full min-w-0 bg-white rounded-lg border border-borderwarm px-3 py-2 text-sm text-navy focus:outline-none focus:ring-2 focus:ring-amber">
+                ${[1,2,3,4,5,6].map(n => `<option value="${n}" ${state.rooms === n ? 'selected' : ''}>${n} Room${n > 1 ? 's' : ''}</option>`).join('')}
+              </select>
+            </div>
+            <div class="min-w-0">
               <label class="block text-xs font-semibold text-muted mb-1">Guests</label>
               <select id="colGuests" class="w-full min-w-0 bg-white rounded-lg border border-borderwarm px-3 py-2 text-sm text-navy focus:outline-none focus:ring-2 focus:ring-amber">
-                <option value="1" ${state.guests === 1 ? 'selected' : ''}>1 Guest</option>
-                <option value="2" ${state.guests === 2 ? 'selected' : ''}>2 Guests</option>
-                <option value="3" ${state.guests === 3 ? 'selected' : ''}>3 Guests (Extra Mattress Recommended)</option>
+                ${Array.from({length: state.rooms * 3}, (_, i) => i + 1).map(g => `<option value="${g}" ${state.guests === g ? 'selected' : ''}>${g} Guest${g > 1 ? 's' : ''}</option>`).join('')}
               </select>
             </div>
           </div>
+          <p class="text-[11px] text-muted mt-2.5">Double occupancy (2 guests/room) + up to 1 extra guest per room with Extra Mattress (₹699/night).</p>
           ${state.dateNotice ? `<p class="text-xs text-amber font-medium mt-3">${state.dateNotice}</p>` : ''}
         </div>
       ` : ''}
@@ -562,7 +591,7 @@ function renderRoomsView() {
       <!-- Room Cards Grid -->
       <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
         ${filtered.map(room => {
-          const estTotal = room.rackRate * nights;
+          const estTotal = room.rackRate * state.rooms * nights;
           return `
             <div class="bg-white rounded-2xl border border-borderwarm overflow-hidden card-shadow flex flex-col">
               <div class="relative h-72 overflow-hidden cursor-pointer" onclick="navigateTo('detail', '${room.id}')">
@@ -577,7 +606,7 @@ function renderRoomsView() {
                     <h2 class="font-serif text-2xl font-semibold text-navy">${room.name}</h2>
                     <div class="text-right shrink-0">
                       <div class="text-xl font-bold text-navy">${formatINR(room.rackRate)}<span class="text-xs font-normal text-muted">/night</span></div>
-                      <div class="text-xs text-muted">Est. ${formatINR(estTotal)} for ${nights} night${nights > 1 ? 's' : ''}</div>
+                      <div class="text-xs text-muted">Est. ${formatINR(estTotal)} (${state.rooms}r &times; ${nights}n)</div>
                     </div>
                   </div>
                   <div class="text-xs text-muted font-medium mb-3">${room.shortSpec}</div>
@@ -725,14 +754,23 @@ function renderDetailView() {
           </div>
           ${state.dateNotice ? `<p class="text-xs text-amber font-medium mb-3">${state.dateNotice}</p>` : ''}
 
-          <div class="mb-4">
-            <label class="block text-xs font-semibold text-muted mb-1">Guests</label>
-            <select id="detGuests" class="w-full min-w-0 bg-white rounded-lg border border-borderwarm px-3 py-2.5 text-sm text-navy focus:outline-none focus:ring-2 focus:ring-amber">
-              <option value="1" ${state.guests === 1 ? 'selected' : ''}>1 Guest · 1 Room</option>
-              <option value="2" ${state.guests === 2 ? 'selected' : ''}>2 Guests · 1 Room</option>
-              <option value="3" ${state.guests === 3 ? 'selected' : ''}>3 Guests · 1 Room (+ Extra Mattress)</option>
-            </select>
+          <div class="grid grid-cols-2 gap-3 mb-2">
+            <div class="min-w-0">
+              <label class="block text-xs font-semibold text-muted mb-1">Rooms</label>
+              <select id="detRooms" class="w-full min-w-0 bg-white rounded-lg border border-borderwarm px-3 py-2.5 text-sm text-navy focus:outline-none focus:ring-2 focus:ring-amber">
+                ${[1,2,3,4,5,6].map(n => `<option value="${n}" ${state.rooms === n ? 'selected' : ''}>${n} Room${n > 1 ? 's' : ''}</option>`).join('')}
+              </select>
+            </div>
+            <div class="min-w-0">
+              <label class="block text-xs font-semibold text-muted mb-1">Guests</label>
+              <select id="detGuests" class="w-full min-w-0 bg-white rounded-lg border border-borderwarm px-3 py-2.5 text-sm text-navy focus:outline-none focus:ring-2 focus:ring-amber">
+                ${Array.from({length: state.rooms * 3}, (_, i) => i + 1).map(g => `<option value="${g}" ${state.guests === g ? 'selected' : ''}>${g} Guest${g > 1 ? 's' : ''}</option>`).join('')}
+              </select>
+            </div>
           </div>
+          <p class="text-[11px] text-muted mb-4">
+            Double occupancy (2/room) + 1 extra guest/room with mattress.${calc.reqMattresses > 0 ? ` <span class="text-amber font-semibold">${calc.reqMattresses} Extra Mattress${calc.reqMattresses > 1 ? 'es' : ''} included.</span>` : ''}
+          </p>
 
           <!-- Optional Add-ons -->
           <div class="mb-5 space-y-2 pt-2 border-t border-borderwarm/70">
@@ -753,8 +791,8 @@ function renderDetailView() {
             </label>
             <label class="flex items-center justify-between text-xs cursor-pointer py-1">
               <span class="flex items-center gap-2 text-ink/85">
-                <input type="checkbox" id="addonMattress" ${state.addons.mattress ? 'checked' : ''} class="rounded text-amber focus:ring-amber" />
-                Extra Mattress
+                <input type="checkbox" id="addonMattress" ${calc.mattressCount > 0 ? 'checked' : ''} ${calc.reqMattresses > 0 ? 'disabled' : ''} class="rounded text-amber focus:ring-amber" />
+                Extra Mattress${calc.reqMattresses > 0 ? ` (${calc.reqMattresses} req.)` : ''}
               </span>
               <span class="font-medium text-navy">₹699 / pp</span>
             </label>
@@ -763,7 +801,7 @@ function renderDetailView() {
           <!-- Price Breakdown -->
           <div class="space-y-2 text-sm pt-3 border-t border-borderwarm mb-5">
             <div class="flex justify-between text-ink/80">
-              <span>${formatINR(room.rackRate)} &times; ${calc.nights} night${calc.nights > 1 ? 's' : ''}</span>
+              <span>${formatINR(room.rackRate)} &times; ${state.rooms}r &times; ${calc.nights}n</span>
               <span class="font-medium text-navy">${formatINR(calc.roomSubtotal)}</span>
             </div>
             ${calc.breakfastTotal > 0 ? `
@@ -780,7 +818,7 @@ function renderDetailView() {
             ` : ''}
             ${calc.mattressTotal > 0 ? `
               <div class="flex justify-between text-ink/80 text-xs">
-                <span>Extra Mattress (${calc.nights}n)</span>
+                <span>Extra Mattress (${calc.mattressCount} &times; ${calc.nights}n)</span>
                 <span>${formatINR(calc.mattressTotal)}</span>
               </div>
             ` : ''}
@@ -864,8 +902,8 @@ function renderBookingView() {
                 <span><strong>Food Add-On</strong> (₹400 pp)</span>
               </label>
               <label class="flex items-center gap-2 text-xs bg-sand/70 border border-borderwarm rounded-lg p-3 cursor-pointer">
-                <input type="checkbox" id="bfMattress" ${state.addons.mattress ? 'checked' : ''} class="rounded text-amber focus:ring-amber" />
-                <span><strong>Extra Mattress</strong> (₹699 pp)</span>
+                <input type="checkbox" id="bfMattress" ${calc.mattressCount > 0 ? 'checked' : ''} ${calc.reqMattresses > 0 ? 'disabled' : ''} class="rounded text-amber focus:ring-amber" />
+                <span><strong>Extra Mattress</strong>${calc.reqMattresses > 0 ? ` (${calc.reqMattresses} req.)` : ''} (₹699 pp)</span>
               </label>
             </div>
           </div>
@@ -884,12 +922,12 @@ function renderBookingView() {
           </div>
 
           <div class="text-xs text-muted mb-4">
-            ${formatDateShort(state.checkIn)} – ${formatDateShort(state.checkOut)} &middot; ${calc.nights} Night${calc.nights > 1 ? 's' : ''} &middot; ${state.guests} Guest${state.guests > 1 ? 's' : ''}
+            ${formatDateShort(state.checkIn)} – ${formatDateShort(state.checkOut)} &middot; ${calc.nights} Night${calc.nights > 1 ? 's' : ''} &middot; ${state.rooms} Room${state.rooms > 1 ? 's' : ''} &middot; ${state.guests} Guest${state.guests > 1 ? 's' : ''}
           </div>
 
           <div class="space-y-2 text-sm py-3 border-y border-borderwarm mb-4">
             <div class="flex justify-between text-ink/80">
-              <span>${formatINR(room.rackRate)} &times; ${calc.nights} night${calc.nights > 1 ? 's' : ''}</span>
+              <span>${formatINR(room.rackRate)} &times; ${state.rooms}r &times; ${calc.nights}n</span>
               <span class="font-medium text-navy">${formatINR(calc.roomSubtotal)}</span>
             </div>
             ${calc.breakfastTotal > 0 ? `
@@ -906,7 +944,7 @@ function renderBookingView() {
             ` : ''}
             ${calc.mattressTotal > 0 ? `
               <div class="flex justify-between text-ink/80 text-xs">
-                <span>Extra Mattress (${calc.nights}n)</span>
+                <span>Extra Mattress (${calc.mattressCount} &times; ${calc.nights}n)</span>
                 <span>${formatINR(calc.mattressTotal)}</span>
               </div>
             ` : ''}
@@ -953,21 +991,21 @@ function bindViewEvents() {
 
   const colCheckIn = document.getElementById('colCheckIn');
   const colCheckOut = document.getElementById('colCheckOut');
+  const colRooms = document.getElementById('colRooms');
   const colGuests = document.getElementById('colGuests');
   if (colCheckIn) colCheckIn.addEventListener('change', e => updateDates(e.target.value, null));
   if (colCheckOut) colCheckOut.addEventListener('change', e => updateDates(null, e.target.value));
-  if (colGuests) colGuests.addEventListener('change', e => { state.guests = Number(e.target.value); render(); });
+  if (colRooms) colRooms.addEventListener('change', e => updateRoomsAndGuests(e.target.value, null));
+  if (colGuests) colGuests.addEventListener('change', e => updateRoomsAndGuests(null, e.target.value));
 
   const detCheckIn = document.getElementById('detCheckIn');
   const detCheckOut = document.getElementById('detCheckOut');
+  const detRooms = document.getElementById('detRooms');
   const detGuests = document.getElementById('detGuests');
   if (detCheckIn) detCheckIn.addEventListener('change', e => updateDates(e.target.value, null));
   if (detCheckOut) detCheckOut.addEventListener('change', e => updateDates(null, e.target.value));
-  if (detGuests) detGuests.addEventListener('change', e => {
-    state.guests = Number(e.target.value);
-    if (state.guests >= 3) state.addons.mattress = true;
-    render();
-  });
+  if (detRooms) detRooms.addEventListener('change', e => updateRoomsAndGuests(e.target.value, null));
+  if (detGuests) detGuests.addEventListener('change', e => updateRoomsAndGuests(null, e.target.value));
 
   const addonMap = [
     ['addonBreakfast', 'breakfast'],
@@ -1028,13 +1066,14 @@ function handleBookingSubmit() {
   const selectedAddons = [];
   if (state.addons.breakfast) selectedAddons.push(`Breakfast (₹199 pp)`);
   if (state.addons.food) selectedAddons.push(`Food Add-On (₹400 pp)`);
-  if (state.addons.mattress) selectedAddons.push(`Extra Mattress (₹699 pp)`);
+  if (calc.mattressCount > 0) selectedAddons.push(`Extra Mattress x${calc.mattressCount} (₹699 pp)`);
 
   const msgLines = [
     `Hello Hotel Sea & City Reservation Desk,`,
     `I would like to request a stay:`,
     ``,
     `• Room: ${room.name} (${formatINR(room.rackRate)}/night)`,
+    `• Rooms: ${state.rooms}`,
     `• Check-in: ${formatDateShort(state.checkIn)}`,
     `• Check-out: ${formatDateShort(state.checkOut)} (${calc.nights} night${calc.nights > 1 ? 's' : ''})`,
     `• Guests: ${state.guests}`,
