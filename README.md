@@ -1,12 +1,12 @@
 # Hotel Sea & City — Website (First Draft)
 
-I've put together the first draft of the website for **Hotel Sea & City** (Aberdeen Bazar, Port Blair) based on our design reference and property tariff sheet. Only the public rack rates are displayed here, and bookings route directly to our reservation desk via WhatsApp.
+I've put together the website for **Hotel Sea & City** (Aberdeen Bazar, Port Blair) based on our design reference, storefront display banner, and property tariff sheet. Only the public rack rates are displayed here, and bookings route directly to our reservation desk via WhatsApp.
 
 ## Project Structure
 
 ```text
 hotel-sea-and-city-website/
-├── index.html          # Main markup, layout, favicon, and Tailwind config
+├── index.html          # Main markup, banner-style wordmark, favicon, and Tailwind config
 ├── css/
 │   └── styles.css      # Custom typography, card shadows, mobile form fixes & active nav styles
 ├── js/
